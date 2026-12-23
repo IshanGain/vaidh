@@ -19,7 +19,7 @@ The application is implemented with Streamlit and runs on a CPU. It uses no paid
 - [Reproducibility](#reproducibility)
 - [Client Separation and Source Identity](#client-separation-and-source-identity)
 - [Performance and Failure Handling](#performance-and-failure-handling)
-- [Project Structure](#project-structure)
+- [Repository Structure](#repository-structure)
 - [Assumptions and Limitations](#assumptions-and-limitations)
 - [Reset and Troubleshooting](#reset-and-troubleshooting)
 - [Submission Checklist](#submission-checklist)
@@ -654,28 +654,183 @@ If a model is unavailable, the application can fall back to:
 
 As the corpus grows, BM25 scoring and dense vector matrix operations will likely grow before graph traversal or reranker training. BM25 cost can grow with index size and query length. Dense retrieval requires storing and scanning vectors, and reranking cost grows with candidate pool size. A GPU would primarily accelerate embedding generation and neural reranker/meeting model inference/training; it would not remove corpus filtering or source-verification costs.
 
-## Project Structure
+## Repository Structure
+
+The repository separates the application entry point, reusable library modules, reproducible scripts, generated artifacts, OCR data, and private local environment state.
 
 ```text
-app.py                 Streamlit application
-requirements.txt       Python dependencies
-artifacts/             Generated indexes, models, reports, and predictions
-scripts/               Reproducible preparation, training, and evaluation commands
-tessdata/              Tesseract language data
-vaidh/
-  answer.py            Extractive, cited answer assembly
-  cache.py             Scope-aware search cache
-  claims.py            Cited claim checker
-  extras.py            Upload and display helpers
-  graph.py             Supported-link graph construction and expansion
-  meetings.py          Meeting spans, context, and metrics
-  minutes.py           Minutes assembly
-  payments.py          Dynamic payment extraction and comparison
-  pdftext.py           Poppler/Tesseract extraction
-  registry.py          Document identity and version registry
-  search.py            BM25, dense, RRF, matching, and filters
-  ui.py                Streamlit UI helpers
+Vaidh/
+|
+|-- .git/                               Git repository metadata
+|-- .gitignore                          Local, private, cache, and environment exclusions
+|-- .streamlit/
+|   \-- config.toml                     Streamlit theme configuration
+|-- .venv/                              Local Python environment, excluded by Git
+|
+|-- app.py                              Streamlit application entry point
+|-- requirements.txt                    Pinned Python dependencies
+|-- README.md                           Setup, architecture, metrics, and submission guide
+|
+|-- vaidh/                              Reusable application library
+|   |-- __init__.py                     Package marker
+|   |-- answer.py                       Extractive answer selection and citations
+|   |-- cache.py                        Client- and document-scoped search cache
+|   |-- check_template.py               Template and reference checking utility
+|   |-- chunking.py                     Corpus passage construction
+|   |-- claims.py                       Cited claim-verification rules
+|   |-- extras.py                       Upload and source-display helpers
+|   |-- graph.py                        Supported NetworkX relationship graph
+|   |-- meetings.py                     Meeting data loading, context, and metrics
+|   |-- minutes.py                      Semantic-role to structured-minutes conversion
+|   |-- payments.py                     Dynamic payment amount/status/date extraction
+|   |-- pdftext.py                      Poppler extraction and Tesseract OCR
+|   |-- registry.py                     Document identity and version registry
+|   |-- search.py                       BM25, dense, hybrid, filters, and matching
+|   \-- ui.py                           Streamlit layout and Plotly chart helpers
+|
+|-- scripts/                            Preparation, training, evaluation, and diagnostics
+|   |-- 01_prepare.py                   Corpus passages and document registry
+|   |-- 02_ocr_cer.py                   Synthetic OCR extraction and CER
+|   |-- 03_build_indexes.py             Dense BGE embedding index
+|   |-- 04_eval_search.py               Sparse/dense/hybrid public evaluation
+|   |-- 05_diagnose.py                  Per-question retrieval diagnostics
+|   |-- 06_build_pairs.py               Draft relevance-pair dataset
+|   |-- 07_train_reranker.py            Reranker ablation and frozen checkpoints
+|   |-- 08_eval_rerank.py               Public reranker Recall@5/MRR@5
+|   |-- 09_rerank_errors.py             Reranked result error analysis
+|   |-- 10_graph_eval.py                Graph off/on retrieval comparison
+|   |-- 11_graph_answer.py              Graph-supported answer example
+|   |-- 12_train_meeting.py             Initial and fine-tuned meeting models
+|   |-- 13_client_a_minutes.py          Client A minute generation
+|   |-- 14_confusions.py                Meeting-role confusion analysis
+|   |-- 15_error_examples.py            Meeting prediction examples
+|   |-- 16_conf_check.py                Controlled claim/citation checks
+|   |-- 17_perf.py                      Cache latency and RAM benchmark
+|   |-- 18_review_pairs.py              Relevance-pair review workflow
+|   \-- 19_rank_of_reference.py         Reference rank diagnostic
+|
+|-- artifacts/                          Generated, measured, and reviewable outputs
+|   |-- passages.jsonl                  Prepared legal-corpus passages
+|   |-- dense.npy                       Dense passage embeddings
+|   |-- registry.json                   Document identities and versions
+|   |-- graph.json                      Graph records, links, and ambiguities
+|   |-- graph_eval.json                 Graph off/on public scores
+|   |-- search_eval.json                Sparse/dense/hybrid per-case scores
+|   |-- rerank_eval.json                Hybrid and reranker public scores
+|   |-- reranker_training_report.json   Reranker validation and ablation logs
+|   |-- reranker_A/                     All-negative reranker checkpoint
+|   |   |-- config.json
+|   |   |-- model.safetensors
+|   |   |-- tokenizer.json
+|   |   \-- tokenizer_config.json
+|   |-- reranker_B/                     Hard-negative-removal reranker checkpoint
+|   |   |-- config.json
+|   |   |-- model.safetensors
+|   |   |-- tokenizer.json
+|   |   \-- tokenizer_config.json
+|   |-- meeting_training_report.json    Meeting epoch and public metrics
+|   |-- meeting_per_class.csv           Per-role initial/fine-tuned metrics
+|   |-- meeting_predictions_initial.jsonl
+|   |-- meeting_predictions_fine_tuned.jsonl
+|   |-- meeting_model/                  Fine-tuned DistilBERT checkpoint
+|   |   |-- config.json
+|   |   |-- model.safetensors
+|   |   |-- tokenizer.json
+|   |   \-- tokenizer_config.json
+|   |-- relevance_pairs.jsonl           Draft relevance-pair records
+|   |-- relevance_pairs_review.csv      Human-reviewable relevance pairs
+|   |-- relevance_pairs_review.orig.csv Original draft CSV retained for review
+|   |-- review_progress.json            Pair-review progress state
+|   |-- client_a_minutes_fine_tuned.md  Source-linked meeting minutes
+|   |-- client_a_minutes_fine_tuned.json
+|   |-- ocr_cer.json                    OCR predictions and CER results
+|   |-- perf.json                       Before/after latency and RAM results
+|   |-- perf_checks.json                Cache quality and isolation checks
+|   \-- uploads/                        Runtime client-upload storage
+|
+|-- tessdata/
+|   |-- eng.traineddata                 English Tesseract OCR model
+|   \-- hin.traineddata                 Hindi Tesseract OCR model
 ```
+
+The assignment pack is kept outside this repository when possible:
+
+```text
+<student-pack>/
+|-- data/
+|   |-- raw_pdfs/                      Supplied source PDF files
+|   |-- clean_corpus/                 244-record legal corpus and splits
+|   |   |-- documents.jsonl
+|   \   \-- splits.jsonl
+|   |-- matters/
+|   |   |-- matter-a/                 Private Client A PDFs
+|   |   \-- matter-b/                 Private Client B PDFs
+|   |-- meetings/
+|   |   |-- train.jsonl
+|   |   |-- dev.jsonl
+|   |   |-- public_eval.jsonl
+|   |   |-- label_schema.json
+|   |   |-- ANNOTATION_GUIDE.md
+|   |   \-- *.txt                     Full meeting transcripts
+|   |-- evaluation/
+|   |   |-- retrieval_queries.jsonl
+|   |   \-- retrieval_reference_passages.jsonl
+|   |-- references/
+|   |   |-- review_example.json
+|   |   \-- claim_checks.jsonl
+|   \-- required_inputs.json           Required PDFs and pages
+|
+\-- legal-corpus and private data files
+```
+
+### Root Files
+
+| Path | Responsibility |
+|---|---|
+| `.git/` | Local Git repository metadata; never include in application or environment bundles |
+| `.gitignore` | Excludes virtual environments, private supplied data, generated artifacts, uploads, secrets, caches, logs, and backups |
+| `.streamlit/config.toml` | Applies the project's local Streamlit theme |
+| `app.py` | Streamlit entry point for document, search, reranker, comparison, minutes, and dependability views |
+| `requirements.txt` | Reproducible direct Python dependency versions |
+| `README.md` | Installation, data layout, implementation, metrics, reproduction, and submission instructions |
+
+### Library Module Map
+
+| Module | Main responsibility |
+|---|---|
+| `vaidh/pdftext.py` | Poppler native extraction, Tesseract OCR, corrupt-text detection, page offsets |
+| `vaidh/registry.py` | Identical duplicate, corrected copy, alias, scope, and version management |
+| `vaidh/chunking.py` | Passage creation with document IDs and exact character offsets |
+| `vaidh/search.py` | BM25, dense embeddings, Reciprocal Rank Fusion, filters, and reference matching |
+| `vaidh/answer.py` | Extractive source-sentence selection and opposing-evidence heuristics |
+| `vaidh/graph.py` | NetworkX citation graph and graph expansion with filter checks |
+| `vaidh/payments.py` | Dynamic status, amount, date, and source-span extraction |
+| `vaidh/claims.py` | Exact cited-evidence reload and supported/unsupported/needs-review decisions |
+| `vaidh/meetings.py` | Supplied span loading, context construction, role labels, and macro-F1 |
+| `vaidh/minutes.py` | Conversion of predicted roles into structured, source-linked minutes |
+| `vaidh/cache.py` | Search-result caching keyed by client, documents, query, filters, and index |
+| `vaidh/ui.py` | Shared Streamlit styles, tables, and Plotly visualisations |
+
+### Scripts and Artifact Flow
+
+```mermaid
+flowchart LR
+    P[01 Prepare] --> A[passages and registry]
+    O[02 OCR CER] --> J[OCR report]
+    A --> D[03 Dense index]
+    A --> S[04 Search evaluation]
+    D --> S
+    A --> PR[06 Relevance drafts]
+    PR --> RR[07 Reranker training]
+    RR --> RE[08 Reranker evaluation]
+    A --> GR[10 Graph evaluation]
+    ME[12 Meeting training] --> MP[13 Meeting minutes]
+    S --> PF[17 Performance benchmark]
+```
+
+The `artifacts/` directory contains reproducible products and evidence for review. `.gitignore` excludes artifacts so private uploads and large model/checkpoint files are not committed accidentally. For submission, include the required reports, reviewed relevance pairs, logs, predictions, and model checkpoints or exact reproduction instructions in the code ZIP without including the virtual environment or supplied private data.
+
+The supplied `data/` directory is external and should not be committed. Local virtual-environment and backup files are also excluded through [`.gitignore`](/c:\vaidh\.gitignore).
 
 ## Assumptions and Limitations
 
