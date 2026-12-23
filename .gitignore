@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+.env
+.env.*
+!.env.example
+
+# Dependency and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+*.suo
+*.user
+*.swp
+*~
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Local data, generated models, and private uploads
+data/
+artifacts/
+uploads/
+*.safetensors
+
+# Secrets and credentials
+*.pem
+*.key
+*.crt
+secrets*.json
+credentials*.json
+
+# Logs and temporary output
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Local backup and scratch files
+*.bak
+*.bak*
+*.orig
+scratch/
