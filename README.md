@@ -1,6 +1,6 @@
 # Vaidh
 
-Vaidh is a local legal document and evidence workspace for the Applied AI Developer Assignment from Exploration Lab, IIT Kanpur. It provides document text extraction, source-linked named entities, shared-corpus search, passage reranking, graph-assisted retrieval, payment-document comparison, claim checking, meeting-role classification, generated minutes, and client-isolated caching.
+Vaidh is a local legal document and evidence workspace for the Applied AI Developer Assignment from Exploration Lab, IIT Kanpur. It provides document text extraction, source-linked named entities, shared-corpus search, passage reranking, graph-assisted retrieval, payment-document comparison, claim checking, meeting-role classification, generated minutes, and client separation.
 
 The application is implemented with Streamlit and runs on a CPU. It uses no paid API, login, or production deployment. The system distinguishes party assertions from established facts and explicitly reports when supplied text is insufficient.
 
@@ -36,7 +36,7 @@ The application is implemented with Streamlit and runs on a CPU. It uses no paid
 | Claim verification | Rule-based cited-evidence checking with active-matter permission gates | `vaidh/claims.py` |
 | Meeting-role classification | DistilBERT with a 12-role label head and 3-before/2-after context | `scripts/12_train_meeting.py`, `vaidh/meetings.py` |
 | Generated minutes | Role-based extraction of facts, decisions, actions, risks, documents, and deadlines | `vaidh/minutes.py`, `scripts/13_client_a_minutes.py` |
-| Dependability | Document registry, versioned citations, scoped cache, isolated clients, failure checks | `vaidh/registry.py`, `vaidh/cache.py`, `app.py` |
+| Dependability | Document registry, versioned citations, isolated clients, failure checks | `vaidh/registry.py`, `vaidh/cache.py`, `app.py` |
 
 ## System Overview
 
@@ -197,7 +197,7 @@ flowchart LR
 - Tesseract OCR, providing `tesseract`
 - English and Hindi Tesseract language data
 - Sufficient disk space for downloaded model weights
-- CPU; GPU is optional and was not required for the measured implementation
+- CPU only; no GPU was used for the measured implementation
 
 ### Python Environment
 
@@ -278,7 +278,7 @@ The UI contains six tabs:
 3. **Reranker** - compare cross-encoder training evidence and public reranking results.
 4. **Compare** - inspect payment assertions and claim decisions.
 5. **Minutes** - view Client A documents, semantic-role predictions, model metrics, and minutes.
-6. **Dependability** - inspect client separation, failure handling, cache, latency, and RAM.
+6. **Dependability** - inspect client separation, failure handling, latency, and RAM.
 
 ## Application Features
 
@@ -352,7 +352,7 @@ Payment values are party assertions, not a court finding or proof that a transfe
 - Shared public-law access.
 - Original and corrected reply selection.
 - Old-citation behaviour after a correction.
-- Cache-key isolation by client and document hashes.
+- Cache-key isolation by client and document hashes was checked in the performance script.
 - Corrupt-PDF failure simulation.
 - Baseline, warm-cache, and repeated-cache latency measurements.
 - Process RSS memory and quality checks.
@@ -501,7 +501,7 @@ The source index covers 244 records and approximately 1 million words. Dense sea
 | Hybrid plus reranker A, all negatives | 0.30 | 0.30 |
 | Hybrid plus reranker B, hard negatives removed | 0.40 | 0.325 |
 
-Validation MRR@5 was saturated at 1.000 for both configurations and the zero-shot model. Epoch 1 was selected under the fixed tie-break rule. Reranker B improved Q03 slightly but did not improve the ten-question average beyond Hybrid. No reranker result was selected by public-score performance.
+Validation MRR@5 was saturated at 1.000 for both configurations and the zero-shot model, so public-score performance could not separate them. The selected reranker is **A** because it retains all negative examples, including hard negatives; epoch 1 was selected under the fixed tie-break rule. Reranker B improved Q03 slightly but did not improve the ten-question average beyond Hybrid.
 
 ### Graph Metrics
 
@@ -529,7 +529,7 @@ The claim rule set was built around the supplied cases and should not be treated
 
 ### Performance Metrics
 
-The one optimisation is an in-memory result cache in `vaidh/cache.py`.
+The cache benchmark used an in-memory result cache in `vaidh/cache.py`; this cache is not used by the application.
 
 | Hybrid search mode | Mean | Median |
 |---|---:|---:|
@@ -570,7 +570,7 @@ python scripts/18_review_pairs.py
 python scripts/19_rank_of_reference.py --root "<pack>"
 ```
 
-The pair-building script creates proposals in `artifacts/relevance_pairs_review.csv`. Human review of labels is required before reranker training.
+The pair-building script creates proposals in `artifacts/relevance_pairs_review.csv`. Human review of labels is required before reranker training. Do not rerun `06_build_pairs.py` to reproduce the reported results because it creates draft pairs and may overwrite the reviewed CSV.
 
 ### Recreate the Full Report
 
@@ -579,8 +579,6 @@ python scripts/01_prepare.py --root "<pack>"
 python scripts/02_ocr_cer.py --root "<pack>"
 python scripts/03_build_indexes.py
 python scripts/04_eval_search.py --root "<pack>"
-python scripts/06_build_pairs.py --root "<pack>"
-# Review and edit artifacts/relevance_pairs_review.csv.
 python scripts/07_train_reranker.py --root "<pack>"
 python scripts/08_eval_rerank.py --root "<pack>"
 python scripts/10_graph_eval.py --root "<pack>" --method hybrid
@@ -604,11 +602,9 @@ flowchart TD
     PUB --> DOCS[Allowed public documents]
     DOC --> UI[Scoped UI outputs]
     DOCS --> UI
-    P --> CACHE[Client-specific cache key]
-    CACHE --> RES[Scoped cached results]
 ```
 
-The cache key includes:
+The cache benchmark in `scripts/17_perf.py` used a key that includes:
 
 - active client,
 - client document SHA-256 hashes,
@@ -617,7 +613,7 @@ The cache key includes:
 - filters,
 - index version.
 
-Therefore, changing clients or changing a reply document produces a different cache key.
+Therefore, changing clients or changing a reply document produces a different benchmark cache key. The cache is not used by the application.
 
 The document registry stores:
 
@@ -652,7 +648,7 @@ If a model is unavailable, the application can fall back to:
 
 ### Growth Considerations
 
-As the corpus grows, BM25 scoring and dense vector matrix operations will likely grow before graph traversal or reranker training. BM25 cost can grow with index size and query length. Dense retrieval requires storing and scanning vectors, and reranking cost grows with candidate pool size. A GPU would primarily accelerate embedding generation and neural reranker/meeting model inference/training; it would not remove corpus filtering or source-verification costs.
+As the corpus grows, BM25 scoring and dense vector matrix operations will likely grow before graph traversal or reranker training. BM25 cost can grow with index size and query length. Dense retrieval requires storing and scanning vectors, and reranking cost grows with candidate pool size.
 
 ## Repository Structure
 
@@ -674,7 +670,7 @@ Vaidh/
 |-- vaidh/                              Reusable application library
 |   |-- __init__.py                     Package marker
 |   |-- answer.py                       Extractive answer selection and citations
-|   |-- cache.py                        Client- and document-scoped search cache
+|   |-- cache.py                        Benchmark-only client- and document-scoped search cache
 |   |-- check_template.py               Template and reference checking utility
 |   |-- chunking.py                     Corpus passage construction
 |   |-- claims.py                       Cited claim-verification rules
@@ -808,7 +804,7 @@ The assignment pack is kept outside this repository when possible:
 | `vaidh/claims.py` | Exact cited-evidence reload and supported/unsupported/needs-review decisions |
 | `vaidh/meetings.py` | Supplied span loading, context construction, role labels, and macro-F1 |
 | `vaidh/minutes.py` | Conversion of predicted roles into structured, source-linked minutes |
-| `vaidh/cache.py` | Search-result caching keyed by client, documents, query, filters, and index |
+| `vaidh/cache.py` | Benchmark-only search-result caching keyed by client, documents, query, filters, and index |
 | `vaidh/ui.py` | Shared Streamlit styles, tables, and Plotly visualisations |
 
 ### Scripts and Artifact Flow
@@ -847,6 +843,11 @@ The supplied `data/` directory is external and should not be committed. Local vi
 - The entity extractor is rule-based and has not been evaluated against a fully annotated NER reference set.
 - Meeting model results inherit 337-span public evaluation limitations and span-segmentation assumptions.
 - The fine-tuned meeting model had 65 public evaluation errors. Important confusions include `DOCUMENT_STATUS -> FACT`, `DECISION -> OTHER`, and `DECISION -> ACTION_ITEM`.
+- Answers are sentences selected by keyword overlap and may not directly answer the question. Opposing evidence is identified by a heuristic.
+- After petition question Q10 was refused, the answer threshold was relaxed from 0.35 to 0.22 if fewer than three sentences qualified; quoted party letters were skipped and conclusion-like sentences were ranked first. Retrieval scores are unaffected.
+- Uploaded files are registered but are not added to the document list or search. Re-running `01_prepare.py` may remove their registry entries.
+- The invoice question uses simple keyword matching on page 1.
+- Entity precision and recall have not been measured.
 - Generated minutes may contain model errors. Source offsets and confidence values are shown to support review.
 - Search answers are not legal advice and do not establish which side's payment assertion is true.
 - Repeated cache timings exclude cold model loading unless explicitly labelled.
@@ -879,7 +880,7 @@ Rebuild `dense.npy`, reranker checkpoints, and meeting model only if those files
 | Missing reranker UI option | Reproduce rerankers with `07_train_reranker.py` |
 | Missing meeting roles or minutes | Reproduce the meeting checkpoint with `12_train_meeting.py`, then run `13_client_a_minutes.py` |
 | Wrong pack | Set `VAIDH_ROOT` to the directory that directly contains `data\` |
-| Cached result seems stale | Cache keys include client scope and document hashes; clear `st.session_state` or restart Streamlit after version changes |
+| Cached result seems stale | The benchmark cache is not used by the app; restart Streamlit after document or index changes |
 
 ## Submission Checklist
 
@@ -930,4 +931,4 @@ Prepare one PDF containing ten numbered answers of 2-4 lines each. Every answer 
 
 ### AI Assistance Disclosure
 
-The project uses reused pretrained models and third-party libraries. AI assistance used during development should be disclosed in final submission materials with a description of what was generated, reviewed, corrected, tested, and can be explained from the implementation.
+The project uses reused pretrained models and third-party libraries. Claude wrote or changed UI code and charts, upload registration, name detection, source-link views, and the answer-selection change. It also helped draft relevance pairs, the report, and this README. The relevance pairs were reviewed row by row, and all six app tabs were checked in the running application.
