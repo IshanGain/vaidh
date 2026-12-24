@@ -1,5 +1,7 @@
 # Vaidh
 
+Looking for a quick overview? See the [Simple README](SimpleREADME.md).
+
 Vaidh is a local legal document and evidence workspace for the Applied AI Developer Assignment from Exploration Lab, IIT Kanpur. It provides document text extraction, source-linked named entities, shared-corpus search, passage reranking, graph-assisted retrieval, payment-document comparison, claim checking, meeting-role classification, generated minutes, and client separation.
 
 The application is implemented with Streamlit and runs on a CPU. It uses no paid API, login, or production deployment. The system distinguishes party assertions from established facts and explicitly reports when supplied text is insufficient.
@@ -666,6 +668,9 @@ Vaidh/
 |-- app.py                              Streamlit application entry point
 |-- requirements.txt                    Pinned Python dependencies
 |-- README.md                           Setup, architecture, metrics, and submission guide
+|-- SimpleREADME.md                     Quick overview and demo guide
+|-- docs/
+|   \-- Vaidh Technical Report.pdf      Technical report
 |
 |-- vaidh/                              Reusable application library
 |   |-- __init__.py                     Package marker
