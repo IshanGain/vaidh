@@ -91,6 +91,8 @@ Other diagnostics: `05_diagnose.py`, `09_rerank_errors.py`, `14_confusions.py`, 
 
 Pretrained weights download on first use (a few hundred MB in total). All trained checkpoints are included in the ZIP. Building the dense index took about 326 s on CPU for 6,243 passages. Meeting training is the longest step.
 
+**Trained models.** The three trained model folders (`reranker_A`, `reranker_B`, `meeting_model`, about 395 MB) are hosted at: https://drive.google.com/file/d/1-OTGtQpX_QKVLQffdV-Sq61wJY6nKD6r/view?usp=sharing. Unzip the file into this project folder so the folders end up in `artifacts/`. Or reproduce them: `python scripts/07_train_reranker.py --root <pack>` (about 5 minutes on CPU) and `python scripts/12_train_meeting.py --root <pack>` (about 55 minutes).
+
 ## Training settings
 
 - **Reranker:** pointwise weighted BCE, learning rate 2e-5, batch 8, seed 0, up to 5 epochs, length 320. Epochs chosen by validation MRR@5. A uses all negatives (77 rows); B drops hard negatives (35 rows). Method: Nogueira and Cho, https://arxiv.org/abs/1901.04085
