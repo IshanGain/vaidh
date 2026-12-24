@@ -217,6 +217,8 @@ The application locates Poppler and Tesseract automatically on `PATH`, in WinGet
 
 `sentence-transformers`, Transformers, and PyTorch may download pretrained weights on first use. Internet access is therefore needed for first-time model setup, but the application does not require a paid API or personal account.
 
+**Trained models.** The three trained model folders (`reranker_A`, `reranker_B`, `meeting_model`, about 395 MB) are hosted at: https://drive.google.com/file/d/1-OTGtQpX_QKVLQffdV-Sq61wJY6nKD6r/view?usp=sharing. Unzip the file into this project folder so the folders end up in `artifacts/`. Or reproduce them: `python scripts/07_train_reranker.py --root <pack>` (about 5 minutes on CPU) and `python scripts/12_train_meeting.py --root <pack>` (about 55 minutes).
+
 Do not place the virtual environment in the submission ZIP.
 
 ## Data Layout
