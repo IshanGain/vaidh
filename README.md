@@ -1,4 +1,16 @@
+<div align="center">
+
 # Vaidh
+
+**A local legal document and evidence workspace for AI-assisted document analysis**
+
+<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12"></a>
+<a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-Model_Training-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch Model Training"></a>
+<a href="https://huggingface.co/"><img src="https://img.shields.io/badge/Transformers-Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=000000" alt="Transformers Hugging Face"></a>
+<a href="https://streamlit.io/"><img src="https://img.shields.io/badge/Streamlit-Application-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit Application"></a>
+<a href="#installation"><img src="https://img.shields.io/badge/Local-CPU_Only-2E7D32?style=for-the-badge&logo=cpu&logoColor=white" alt="Local CPU Only"></a>
+
+</div>
 
 Looking for a quick overview? See the [Simple README](SimpleREADME.md).
 
